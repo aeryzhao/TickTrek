@@ -1,0 +1,28 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - ticktrek-network
+    restart: always
+
+  backend:
+    build:
+      context: ./go
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./go/data:/app/data
+    networks:
+      - ticktrek-network
+    restart: always
+
+networks:
+  ticktrek-network:
+    driver: bridge

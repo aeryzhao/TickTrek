@@ -6,7 +6,7 @@ import TaskCreator from './components/TaskCreator.vue'
 import TaskEditor from './components/TaskEditor.vue'
 
 // API基础URL
-const API_URL = 'http://localhost:8080/api'
+const API_URL = '/api'
 
 // 任务列表
 const checkinTasks = ref([])

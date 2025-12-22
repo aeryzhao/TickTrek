@@ -40,7 +40,7 @@ const formError = ref('')
 const isLoading = ref(false)
 
 // API基础URL
-const API_URL = 'http://localhost:8080/api'
+const API_URL = '/api'
 
 // 打开弹窗并填充数据
 function openModal() {

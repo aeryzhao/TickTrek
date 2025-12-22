@@ -29,7 +29,7 @@ const props = defineProps({
 })
 
 // API基础URL
-const API_URL = 'http://localhost:8080/api'
+const API_URL = '/api'
 
 // 当前阅读页数
 const currentPage = ref(props.initialProgress || 0)

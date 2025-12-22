@@ -74,6 +74,21 @@ TickTrek是一个简洁高效的任务追踪应用，帮助用户管理日常任
    ./ticktrek-server
    ```
 
+### docker compose 部署
+1. 启动服务 :
+   ``` bash
+   docker compose up -d --build
+   ```
+2. 访问应用 :
+   - 前端: 打开浏览器访问 http://localhost
+   - 后端 API: http://localhost:8080/api (也可以通过 http://localhost/api 访问)
+3. 停止服务 :
+   ``` bash
+   docker compose down
+   ```
+现在的架构既支持本地快速开发，也支持 Docker 容器化的一键部署。
+
+
 ## 使用说明
 
 1. **创建任务**：点击界面上的"创建任务"按钮，填写任务信息并选择任务类型

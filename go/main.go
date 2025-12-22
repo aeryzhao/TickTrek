@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"os"
 	"time"
 
 	"github.com/gin-contrib/cors"
@@ -14,8 +15,13 @@ import (
 )
 
 func main() {
+	// Ensure data directory exists
+	if _, err := os.Stat("data"); os.IsNotExist(err) {
+		os.Mkdir("data", 0755)
+	}
+
 	// 初始化数据库
-	db, err := gorm.Open(sqlite.Open("ticktrek.db"), &gorm.Config{})
+	db, err := gorm.Open(sqlite.Open("data/ticktrek.db"), &gorm.Config{})
 	if err != nil {
 		log.Fatal("Failed to connect to database:", err)
 	}
