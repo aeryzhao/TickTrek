@@ -26,37 +26,51 @@ TickTrek是一个简洁高效的任务追踪应用，帮助用户管理日常任
 
 ### 后端
 - **语言**：Go
-- **Web框架**：标准库 net/http
+- **Web框架**：Gin
 - **数据库**：SQLite
 - **API**：RESTful API设计
+
+## 目录结构
+
+```text
+.
+├── web/        # Vue 3 + Vite 前端
+├── server/     # Go + Gin 后端
+├── docker-compose.yaml
+└── start-dev.sh
+```
 
 ## 部署说明
 
 ### 前端部署
 1. 安装依赖
    ```bash
+   cd web
    npm install
    ```
 
 2. 开发环境运行
    ```bash
+   cd web
    npm run dev
    ```
 
 3. 构建生产版本
    ```bash
+   cd web
    npm run build
    ```
 
 4. 预览生产构建
    ```bash
+   cd web
    npm run preview
    ```
 
 ### 后端部署
-1. 进入Go项目目录
+1. 进入后端项目目录
    ```bash
-   cd go
+   cd server
    ```
 
 2. 运行后端服务
@@ -76,15 +90,15 @@ TickTrek是一个简洁高效的任务追踪应用，帮助用户管理日常任
 
 ### docker compose 部署
 1. 启动服务 :
-   ``` bash
-   docker compose up -d --build
+   ```bash
+   docker compose up -d --build
    ```
 2. 访问应用 :
    - 前端: 打开浏览器访问 http://localhost
    - 后端 API: http://localhost:8080/api (也可以通过 http://localhost/api 访问)
 3. 停止服务 :
-   ``` bash
-   docker compose down
+   ```bash
+   docker compose down
    ```
 现在的架构既支持本地快速开发，也支持 Docker 容器化的一键部署。
 

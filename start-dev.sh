@@ -25,14 +25,14 @@ cd "$SCRIPT_DIR"
 # 函数：启动后端服务
 start_backend() {
     echo "🔧 启动 Go 后端服务..."
-    cd go
-    
+    cd server
+
     # 检查并安装 Go 依赖
     if [ ! -d "vendor" ] && [ -f "go.mod" ]; then
         echo "📦 安装 Go 依赖..."
         go mod tidy
     fi
-    
+
     # 启动后端服务（端口 8080）
     go run main.go &
     BACKEND_PID=$!
@@ -43,17 +43,20 @@ start_backend() {
 # 函数：启动前端服务
 start_frontend() {
     echo "🎨 启动 Vue 前端开发服务器..."
-    
+
+    cd web
+
     # 检查并安装 npm 依赖
     if [ ! -d "node_modules" ]; then
         echo "📦 安装 npm 依赖..."
         npm install
     fi
-    
+
     # 启动前端开发服务器（端口 5173）
     npm run dev &
     FRONTEND_PID=$!
-    echo "✅ 前端开发服务器已启动 (PID: $FRONTEND_PID, 端口: 5173)"
+    echo "✅ 前端开发服务器已启动 (PID: $FRONTEND_PID, 端口: 5174)"
+    cd ..
 }
 
 # 函数：清理进程
@@ -85,7 +88,7 @@ sleep 3  # 给前端服务一点启动时间
 
 echo ""
 echo "🎉 TickTrek 开发环境启动完成！"
-echo "📱 前端地址: http://localhost:5173"
+echo "📱 前端地址: http://localhost:5174"
 echo "🔗 后端 API: http://localhost:8080/api"
 echo ""
 echo "按 Ctrl+C 停止所有服务"

@@ -1,10 +1,10 @@
 services:
   frontend:
     build:
-      context: .
+      context: ./web
       dockerfile: Dockerfile
     ports:
-      - "80:80"
+      - "5174:80"
     depends_on:
       - backend
     networks:
@@ -13,12 +13,12 @@ services:
 
   backend:
     build:
-      context: ./go
+      context: ./server
       dockerfile: Dockerfile
     ports:
       - "8080:8080"
     volumes:
-      - ./go/data:/app/data
+      - ./server/data:/app/data
     networks:
       - ticktrek-network
     restart: always

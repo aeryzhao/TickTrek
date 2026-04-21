@@ -20,7 +20,7 @@
 ## 项目结构
 
 ```
-/go
+/server
 ├── main.go           # 主程序入口
 ├── controllers/      # 控制器
 │   └── task_controller.go
@@ -52,8 +52,8 @@
 ### 运行
 
 ```bash
-# 进入 go 目录
-cd go
+# 进入 server 目录
+cd server
 
 # 运行应用
 go run main.go

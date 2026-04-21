@@ -25,8 +25,9 @@ dist-ssr
 *.sw?
 
 # Go
-/go/bin/
-/go/pkg/
+/server/bin/
+/server/pkg/
+/server/data/
 *.exe
 *.exe~
 *.dll
