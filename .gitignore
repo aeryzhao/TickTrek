@@ -50,3 +50,6 @@ go.work
 
 # Vercel
 .vercel
+
+# Trae
+.trae/

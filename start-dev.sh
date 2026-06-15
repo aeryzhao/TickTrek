@@ -52,7 +52,7 @@ start_frontend() {
         npm install
     fi
 
-    # 启动前端开发服务器（端口 5173）
+    # 启动前端开发服务器（端口 5174）
     npm run dev &
     FRONTEND_PID=$!
     echo "✅ 前端开发服务器已启动 (PID: $FRONTEND_PID, 端口: 5174)"

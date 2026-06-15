@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 
 // 定义事件
 const emit = defineEmits(['update-task', 'cancel'])
@@ -145,46 +145,45 @@ async function submitForm() {
 </script>
 
 <template>
-  <!-- 编辑任务弹窗 -->
   <div v-if="isVisible" class="modal-overlay" @click.self="closeModal">
     <div class="modal-container">
       <div class="modal-header">
-        <h2>编辑任务</h2>
-        <button @click="closeModal" class="close-btn">&times;</button>
+        <div class="modal-copy">
+          <span class="modal-kicker">Edit Task</span>
+          <h2>编辑任务</h2>
+          <p>调整标题、类型或目标值，让当前计划继续贴合你的执行节奏。</p>
+        </div>
+        <button @click="closeModal" class="close-btn" aria-label="关闭弹窗">&times;</button>
       </div>
       
       <form @submit.prevent="submitForm" class="task-form">
-        <!-- 表单错误信息 -->
         <div v-if="formError" class="form-error">
           {{ formError }}
         </div>
         
-        <!-- 任务名称 -->
         <div class="form-group">
           <label for="task-title">任务名称</label>
           <input 
             type="text" 
             id="task-title" 
             v-model="taskForm.title" 
-            placeholder="请输入任务名称"
+            placeholder="例如：阅读《设计心理学》"
             class="form-input"
             autofocus
           />
         </div>
         
-        <!-- 任务类型 -->
         <div class="form-group">
           <label for="task-type">任务类型</label>
           <select id="task-type" v-model="taskForm.type" class="form-select">
-            <option value="checkin">打卡任务（次数）</option>
-            <option value="progress">进度任务（进度条）</option>
+            <option value="checkin">打卡任务（次数累计）</option>
+            <option value="progress">进度任务（目标推进）</option>
           </select>
         </div>
         
-        <!-- 目标数值 -->
         <div class="form-group">
           <label for="task-target">
-            {{ taskForm.type === 'checkin' ? '目标次数' : '总页数/总进度' }}
+            {{ taskForm.type === 'checkin' ? '目标次数' : '总页数 / 总进度' }}
           </label>
           <div class="target-input-group">
             <button 
@@ -211,9 +210,11 @@ async function submitForm() {
               +
             </button>
           </div>
+          <p class="field-hint">
+            {{ taskForm.type === 'checkin' ? '更适合按完成次数累计，例如每周写作 3 次。' : '更适合按总量推进，例如课程 20 节或项目 10 个阶段。' }}
+          </p>
         </div>
         
-        <!-- 表单按钮 -->
         <div class="form-actions">
           <button 
             type="button" 
@@ -228,7 +229,7 @@ async function submitForm() {
             class="submit-btn" 
             :disabled="isLoading"
           >
-            {{ isLoading ? '更新中...' : '确认更新' }}
+            {{ isLoading ? '更新中...' : '保存更改' }}
           </button>
         </div>
       </form>
@@ -237,7 +238,6 @@ async function submitForm() {
 </template>
 
 <style scoped>
-/* 弹窗样式 */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -246,142 +246,233 @@ async function submitForm() {
   bottom: 0;
   background-color: rgba(0, 0, 0, 0.5);
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.45);
   z-index: 1000;
+  backdrop-filter: blur(14px);
 }
 
 .modal-container {
-  background-color: white;
-  border-radius: 12px;
-  width: 90%;
+  width: min(100%, 540px);
   max-width: 500px;
-  max-height: 90vh;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 28px;
+  max-height: min(92vh, 760px);
   overflow-y: auto;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.24);
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #eee;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 28px 28px 22px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
 }
 
-.modal-header h2 {
+.modal-copy h2 {
   margin: 0;
-  font-size: 1.5rem;
-  color: #333;
+  font-size: 1.7rem;
+  color: #0f172a;
+}
+
+.modal-copy p {
+  margin: 10px 0 0;
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.modal-kicker {
+  display: inline-flex;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .close-btn {
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  cursor: pointer;
-  color: #666;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(248, 250, 252, 0.9);
+  color: #64748b;
+  font-size: 1.4rem;
+  line-height: 1;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-/* 表单样式 */
+.close-btn:hover {
+  background: rgba(16, 185, 129, 0.08);
+  color: #047857;
+  transform: translateY(-1px);
+}
+
 .task-form {
-  padding: 1.5rem;
+  padding: 22px 28px 28px;
 }
 
 .form-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: 20px;
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: #333;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #334155;
 }
 
-.form-input, .form-select {
+.form-input,
+.form-select {
   width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  padding: 14px 16px;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 16px;
   font-size: 1rem;
+  color: #0f172a;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.form-input:focus, .form-select:focus {
+.form-input:focus,
+.form-select:focus {
   outline: none;
-  border-color: #646cff;
+  border-color: rgba(16, 185, 129, 0.36);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+  background: #ffffff;
 }
 
 .target-input-group {
   display: flex;
   align-items: center;
+  gap: 10px;
 }
 
 .target-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.2rem;
   padding: 0;
-  background-color: #e9e9e9;
-  border: none;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #334155;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.target-btn:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.24);
+  transform: translateY(-1px);
 }
 
 .target-input {
   flex: 1;
   text-align: center;
-  margin: 0 0.5rem;
+  margin: 0;
+  font-weight: 700;
+}
+
+.field-hint {
+  margin: 10px 4px 0;
+  font-size: 0.82rem;
+  color: #64748b;
 }
 
 .form-error {
-  background-color: #ffebee;
-  color: #d32f2f;
-  padding: 0.75rem;
-  border-radius: 8px;
-  margin-bottom: 1.5rem;
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+  padding: 12px 14px;
+  border-radius: 14px;
+  margin-bottom: 18px;
   font-size: 0.9rem;
 }
 
 .form-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 2rem;
+  gap: 12px;
+  margin-top: 28px;
 }
 
 .cancel-btn {
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  background-color: #f5f5f5;
-  color: #333;
-  border: none;
-  font-size: 1rem;
-  cursor: pointer;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgba(248, 250, 252, 0.96);
+  color: #475569;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.96rem;
+  font-weight: 700;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
 .submit-btn {
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  background-color: #646cff;
-  color: white;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #10b981, #0f766e);
+  color: #ffffff;
   border: none;
-  font-size: 1rem;
-  cursor: pointer;
+  font-size: 0.96rem;
+  font-weight: 700;
+  box-shadow: 0 16px 28px rgba(15, 118, 110, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .submit-btn:hover:not(:disabled) {
-  background-color: #535bf2;
+  transform: translateY(-1px);
+  box-shadow: 0 20px 34px rgba(15, 118, 110, 0.28);
 }
 
 .cancel-btn:hover:not(:disabled) {
-  background-color: #e0e0e0;
+  background: rgba(16, 185, 129, 0.08);
+  color: #047857;
+  transform: translateY(-1px);
 }
 
-.submit-btn:disabled, .cancel-btn:disabled {
-  opacity: 0.7;
+.submit-btn:disabled,
+.cancel-btn:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .modal-overlay {
+    padding: 14px;
+  }
+
+  .modal-header,
+  .task-form {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .cancel-btn,
+  .submit-btn {
+    width: 100%;
+  }
 }
 </style>

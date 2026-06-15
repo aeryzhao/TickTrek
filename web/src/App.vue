@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import CheckInTask from './components/CheckInTask.vue'
 import ProgressTask from './components/ProgressTask.vue'
 import TaskCreator from './components/TaskCreator.vue'
@@ -17,6 +17,25 @@ const isLoading = ref(false)
 
 // 错误信息
 const errorMessage = ref('')
+
+const totalTasks = computed(() => checkinTasks.value.length + progressTasks.value.length)
+const insightItems = computed(() => [
+  {
+    label: '全部任务',
+    value: totalTasks.value,
+    hint: '当前面板中正在追踪的目标数量'
+  },
+  {
+    label: '打卡任务',
+    value: checkinTasks.value.length,
+    hint: '适合习惯养成与重复执行的事情'
+  },
+  {
+    label: '进度任务',
+    value: progressTasks.value.length,
+    hint: '适合书籍、课程和长期项目推进'
+  }
+])
 
 // 获取任务列表
 async function fetchTasks() {
@@ -194,13 +213,8 @@ function updateTask(updatedTask) {
 </script>
 
 <template>
-  <div class="app-container">
-    <header class="app-header">
-      <h1 class="app-title">TickTrek - 任务追踪</h1>
-    </header>
-    
-    <!-- 创建任务按钮 -->
-    <div class="create-task-container">
+  <div class="app-shell">
+    <div class="app-container">
       <TaskCreator 
         ref="taskCreator"
         @create-task="createTask"
@@ -213,95 +227,158 @@ function updateTask(updatedTask) {
         :task-target="currentEditTask.target"
         @update-task="updateTask"
       />
-      <button @click="openTaskCreator" class="create-btn">
-        <span class="plus-icon">+</span>
-        <span>创建任务</span>
-      </button>
-    </div>
-    
-    <main class="app-main">
+
+      <header class="hero-section">
+        <div class="hero-copy">
+          <span class="eyebrow">Productivity Dashboard</span>
+          <h1 class="app-title">TickTrek 任务追踪</h1>
+          <p class="hero-description">
+            把习惯打卡和阶段进度收纳到同一个清爽面板里，更直观地看到每天的推进节奏。
+          </p>
+        </div>
+
+        <div class="hero-panel">
+          <div class="hero-panel-copy">
+            <span class="hero-panel-label">快速开始</span>
+            <p>新建一个打卡任务或进度任务，让常规目标和长期计划都保持可视化。</p>
+          </div>
+          <button @click="openTaskCreator" class="create-btn">
+            <span class="plus-icon">+</span>
+            <span>创建任务</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="insight-grid">
+        <article
+          v-for="item in insightItems"
+          :key="item.label"
+          class="insight-card"
+        >
+          <span class="insight-label">{{ item.label }}</span>
+          <strong class="insight-value">{{ item.value }}</strong>
+          <span class="insight-hint">{{ item.hint }}</span>
+        </article>
+      </section>
+
+      <main class="dashboard-grid">
       <!-- 加载状态 -->
-      <div v-if="isLoading" class="loading-state">
-        <div class="loading-spinner"></div>
-        <p>加载任务中...</p>
-      </div>
+        <div v-if="isLoading" class="loading-state">
+          <div class="loading-spinner"></div>
+          <p>加载任务中...</p>
+        </div>
       
       <!-- 错误信息 -->
-      <div v-if="errorMessage && !isLoading" class="error-state">
-        <p>{{ errorMessage }}</p>
-        <button @click="fetchTasks" class="retry-btn">重试</button>
-      </div>
+        <div v-if="errorMessage && !isLoading" class="error-state">
+          <p>{{ errorMessage }}</p>
+          <button @click="fetchTasks" class="retry-btn">重新加载</button>
+        </div>
       
       <!-- 任务列表 -->
-      <template v-if="!isLoading && !errorMessage">
-        <section class="task-section">
-          <h2 class="section-title">打卡任务</h2>
-          <CheckInTask 
-            v-for="task in checkinTasks" 
-            :key="task.id"
-            :id="task.id"
-            :title="task.title" 
-            :target="task.target" 
-            :initial-progress="task.initialProgress"
-            :created-at="task.createdAt"
-            :updated-at="task.updatedAt"
-            @delete-task="deleteTask"
-            @edit-task="editTask"
-          />
-          <div v-if="checkinTasks.length === 0" class="empty-state">
-            暂无打卡任务，点击上方"创建任务"按钮添加
-          </div>
-        </section>
+        <template v-if="!isLoading && !errorMessage">
+          <section class="task-section">
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker">Habits</span>
+                <h2 class="section-title">打卡任务</h2>
+                <p class="section-description">适合日常习惯、重复练习和需要累计完成次数的目标。</p>
+              </div>
+              <span class="section-count">{{ checkinTasks.length }}</span>
+            </div>
+
+            <div class="task-list">
+              <CheckInTask 
+                v-for="task in checkinTasks" 
+                :key="task.id"
+                :id="task.id"
+                :title="task.title" 
+                :target="task.target" 
+                :initial-progress="task.initialProgress"
+                :created-at="task.createdAt"
+                :updated-at="task.updatedAt"
+                @delete-task="deleteTask"
+                @edit-task="editTask"
+              />
+              <div v-if="checkinTasks.length === 0" class="empty-state">
+                <span class="empty-icon">1</span>
+                <strong>还没有打卡任务</strong>
+                <p>先创建一个重复型目标，例如喝水、运动或背单词。</p>
+              </div>
+            </div>
+          </section>
         
-        <section class="task-section">
-          <h2 class="section-title">进度任务</h2>
-          <ProgressTask 
-            v-for="task in progressTasks" 
-            :key="task.id"
-            :id="task.id"
-            :title="task.title" 
-            :total-pages="task.totalPages" 
-            :initial-progress="task.initialProgress"
-            :created-at="task.createdAt"
-            :updated-at="task.updatedAt"
-            @delete-task="deleteTask"
-            @edit-task="editTask"
-          />
-          <div v-if="progressTasks.length === 0" class="empty-state">
-            暂无进度任务，点击上方"创建任务"按钮添加
-          </div>
-        </section>
-      </template>
-    </main>
+          <section class="task-section">
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker section-kicker-progress">Progress</span>
+                <h2 class="section-title">进度任务</h2>
+                <p class="section-description">适合阅读、课程、项目推进这类有明确终点的长期事项。</p>
+              </div>
+              <span class="section-count">{{ progressTasks.length }}</span>
+            </div>
+
+            <div class="task-list">
+              <ProgressTask 
+                v-for="task in progressTasks" 
+                :key="task.id"
+                :id="task.id"
+                :title="task.title" 
+                :total-pages="task.totalPages" 
+                :initial-progress="task.initialProgress"
+                :created-at="task.createdAt"
+                :updated-at="task.updatedAt"
+                @delete-task="deleteTask"
+                @edit-task="editTask"
+              />
+              <div v-if="progressTasks.length === 0" class="empty-state">
+                <span class="empty-icon">2</span>
+                <strong>还没有进度任务</strong>
+                <p>创建一个带总量的目标，让里程碑与完成比例一眼可见。</p>
+              </div>
+            </div>
+          </section>
+        </template>
+      </main>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.app-container {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 2rem;
+.app-shell {
+  padding: 32px 20px 56px;
 }
 
-/* 加载状态样式 */
+.app-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
 .loading-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 3rem;
+  padding: 64px 24px;
   width: 100%;
   text-align: center;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-sm);
 }
 
 .loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid #f3f3f3;
-  border-top: 3px solid #646cff;
+  width: 44px;
+  height: 44px;
+  border: 4px solid rgba(99, 102, 241, 0.14);
+  border-top: 4px solid var(--color-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
-  margin-bottom: 1rem;
+  margin-bottom: 16px;
 }
 
 @keyframes spin {
@@ -309,131 +386,293 @@ function updateTask(updatedTask) {
   100% { transform: rotate(360deg); }
 }
 
-/* 错误状态样式 */
 .error-state {
-  background-color: rgba(255, 87, 87, 0.1);
-  border: 1px solid #ff5757;
-  border-radius: 12px;
-  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(239, 68, 68, 0.24);
+  border-radius: var(--radius-xl);
+  padding: 28px;
   text-align: center;
-  color: #ff5757;
+  color: var(--color-danger);
   width: 100%;
-  max-width: 500px;
-  margin: 2rem auto;
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-sm);
 }
 
 .retry-btn {
-  background-color: #ff5757;
-  color: white;
+  background: linear-gradient(135deg, #f97373, #ef4444);
+  color: #ffffff;
   border: none;
-  padding: 0.5rem 1.5rem;
-  border-radius: 8px;
-  margin-top: 1rem;
-  cursor: pointer;
+  padding: 12px 18px;
+  border-radius: 999px;
+  margin-top: 16px;
   font-weight: 500;
-  transition: background-color 0.3s;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .retry-btn:hover {
-  background-color: #e04545;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(239, 68, 68, 0.24);
 }
 
-.app-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 3rem;
-  text-align: center;
-}
-
-.logo-container {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 1rem;
-}
-
-.logo {
-  height: 4em;
-  padding: 1em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-
-.logo.vue:hover {
-  filter: drop-shadow(0 0 2em #42b883aa);
+.hero-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.95fr);
+  gap: 20px;
+  align-items: stretch;
 }
 
 .app-title {
-  font-size: 2.5rem;
-  margin: 0.5rem 0;
-  background: linear-gradient(45deg, #646cff, #42b883);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1;
+  margin: 10px 0 14px;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, #312e81 0%, #6366f1 38%, #0f766e 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-.app-main {
+.hero-copy,
+.hero-panel {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-md);
+}
+
+.hero-copy {
+  padding: 40px;
+}
+
+.hero-panel {
+  padding: 28px;
   display: flex;
   flex-direction: column;
-  gap: 4rem;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.eyebrow,
+.hero-panel-label,
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--color-primary-strong);
+}
+
+.hero-description,
+.hero-panel-copy p,
+.section-description,
+.insight-hint,
+.empty-state p {
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.hero-description {
+  max-width: 720px;
+  font-size: 1.05rem;
+}
+
+.hero-panel-label {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  margin-bottom: 12px;
+}
+
+.create-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-strong));
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 18px 30px rgba(79, 70, 229, 0.26);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.create-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.02);
+  box-shadow: 0 22px 34px rgba(79, 70, 229, 0.3);
+}
+
+.plus-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 1.2rem;
+}
+
+.insight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.insight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(18px);
+}
+
+.insight-label {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.insight-value {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
 }
 
 .task-section {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1rem;
+  gap: 18px;
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(18px);
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.section-kicker {
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--color-primary-strong);
+  margin-bottom: 12px;
+}
+
+.section-kicker-progress {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
 }
 
 .section-title {
-  font-size: 1.8rem;
-  margin-bottom: 1rem;
-  position: relative;
-  padding-bottom: 0.5rem;
+  font-size: 1.7rem;
+  margin: 0 0 10px;
+  line-height: 1.1;
 }
 
-.section-title::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60px;
-  height: 3px;
-  background: linear-gradient(90deg, #646cff, #42b883);
-  border-radius: 3px;
+.section-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--color-text);
+  font-weight: 700;
 }
 
-/* 空状态样式 */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .empty-state {
-  background-color: #f5f5f5;
-  border-radius: 12px;
-  padding: 2rem;
-  text-align: center;
-  color: #888;
-  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
   width: 100%;
-  max-width: 400px;
-  margin: 1rem 0;
-  border: 1px dashed #ddd;
+  min-height: 220px;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed rgba(148, 163, 184, 0.55);
+  background: rgba(248, 250, 252, 0.9);
+  text-align: left;
 }
 
-@media (min-width: 768px) {
-  .app-main {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4rem;
+.empty-state strong {
+  font-size: 1.05rem;
+}
+
+.empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--color-primary-strong);
+  font-weight: 700;
+}
+
+@media (max-width: 1080px) {
+  .hero-section,
+  .dashboard-grid,
+  .insight-grid {
+    grid-template-columns: 1fr;
   }
-  
-  .task-section {
-    flex: 1;
-    min-width: 400px;
-    max-width: 500px;
+}
+
+@media (max-width: 767px) {
+  .app-shell {
+    padding: 18px 14px 36px;
+  }
+
+  .hero-copy,
+  .hero-panel,
+  .task-section,
+  .insight-card,
+  .error-state {
+    padding: 22px;
+  }
+
+  .section-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .section-count {
+    align-self: flex-start;
   }
 }
 </style>

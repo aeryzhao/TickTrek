@@ -40,6 +40,39 @@ TickTrek是一个简洁高效的任务追踪应用，帮助用户管理日常任
 └── start-dev.sh
 ```
 
+## 快速启动
+
+如果你希望一条命令同时启动前后端开发环境，可以直接使用根目录下的 `start-dev.sh` 脚本。
+
+### 使用 `start-dev.sh`
+
+1. 确认本地已安装以下依赖
+   - Node.js
+   - npm
+   - Go
+
+2. 在项目根目录执行脚本
+   ```bash
+   chmod +x start-dev.sh
+   ./start-dev.sh
+   ```
+
+3. 脚本会自动完成以下操作
+   - 检查 Node.js、npm 和 Go 是否已安装
+   - 启动后端服务（`http://localhost:8080`）
+   - 安装前端依赖（首次运行且 `web/node_modules` 不存在时）
+   - 启动前端开发服务器（`http://localhost:5174`）
+
+4. 启动完成后访问
+   - 前端页面：`http://localhost:5174`
+   - 后端 API：`http://localhost:8080/api`
+
+5. 停止服务
+   - 在当前终端按 `Ctrl + C`
+   - 脚本会自动停止前后端进程
+
+如果你只想单独启动某一端，也可以继续参考下面的前端部署和后端部署说明。
+
 ## 部署说明
 
 ### 前端部署

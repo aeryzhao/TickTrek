@@ -142,16 +142,37 @@ async function resetProgress() {
 </script>
 
 <template>
-  <div class="progress-task-card">
+  <div class="progress-task-card" :class="{ completed: isCompleted }">
     <div class="task-header">
-      <h3>{{ title }}</h3>
+      <div class="task-heading">
+        <span class="task-type">进度任务</span>
+        <h3>{{ title }}</h3>
+      </div>
       <span class="status" :class="{ completed: isCompleted }">
         {{ isCompleted ? '已完成' : progressPercentage + '%' }}
       </span>
     </div>
     
     <div class="task-body">
+      <div class="summary-panel">
+        <div>
+          <span class="summary-label">当前页数</span>
+          <div class="summary-value">
+            <strong>{{ currentPage }}</strong>
+            <span>/ {{ totalPages }}</span>
+          </div>
+        </div>
+        <div class="summary-side">
+          <strong>{{ progressPercentage }}%</strong>
+          <span>{{ totalPages }} 页总量</span>
+        </div>
+      </div>
+
       <div class="progress-bar-container">
+        <div class="progress-caption">
+          <span>完成比例</span>
+          <span>{{ progressPercentage }}%</span>
+        </div>
         <div class="progress-bar">
           <div 
             class="progress-fill" 
@@ -170,6 +191,8 @@ async function resetProgress() {
           >
             -
           </button>
+          <div class="page-input-wrapper">
+            <span class="page-input-label">当前进度</span>
           <input 
             type="number" 
             :value="currentPage" 
@@ -179,6 +202,7 @@ async function resetProgress() {
             min="0"
             :disabled="isLoading"
           />
+          </div>
           <button 
             @click="incrementPage" 
             :disabled="currentPage >= totalPages || isLoading" 
@@ -210,21 +234,21 @@ async function resetProgress() {
         <button 
           @click="resetProgress" 
           :disabled="currentPage === 0 || isLoading" 
-          class="reset-btn"
+            class="action-btn"
         >
           重置
         </button>
         <button 
           @click="$emit('edit-task', props.id)" 
           :disabled="isLoading" 
-          class="edit-btn"
+            class="action-btn action-btn-primary"
         >
           编辑
         </button>
         <button 
           @click="$emit('delete-task', props.id)" 
           :disabled="isLoading" 
-          class="delete-btn"
+            class="action-btn action-btn-danger"
         >
           删除
         </button>
@@ -235,185 +259,327 @@ async function resetProgress() {
 
 <style scoped>
 .progress-task-card {
-  background-color: #ffffff;
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 1rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 24px;
+  padding: 22px;
   width: 100%;
-  max-width: 400px;
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.progress-task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 44px rgba(15, 23, 42, 0.12);
+}
+
+.progress-task-card.completed {
+  border-color: rgba(16, 185, 129, 0.26);
 }
 
 .task-header {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.task-heading {
+  min-width: 0;
+}
+
+.task-type {
+  display: inline-flex;
   align-items: center;
-  margin-bottom: 1.5rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #047857;
+  background: rgba(16, 185, 129, 0.12);
 }
 
 .task-header h3 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: #0f172a;
 }
 
 .status {
-  font-size: 0.9rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 12px;
-  background-color: #e9e9e9;
-  min-width: 48px;
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  color: #475569;
+  min-width: 62px;
   text-align: center;
 }
 
 .status.completed {
-  background-color: #4caf50;
-  color: white;
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
 }
 
 .task-body {
-  margin-bottom: 1.5rem;
+  margin-bottom: 20px;
+}
+
+.summary-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.03));
+}
+
+.summary-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.summary-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: #475569;
+}
+
+.summary-value strong {
+  font-size: 1.9rem;
+  line-height: 1;
+  color: #065f46;
+}
+
+.summary-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.summary-side strong {
+  font-size: 1.3rem;
+  line-height: 1;
+  color: #047857;
 }
 
 .progress-bar-container {
-  margin-bottom: 1.5rem;
+  margin-bottom: 18px;
+}
+
+.progress-caption {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  color: #64748b;
 }
 
 .progress-bar {
   height: 12px;
-  background-color: #e9e9e9;
-  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.16);
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background-color: #646cff;
-  border-radius: 6px;
+  background: linear-gradient(135deg, #10b981, #14b8a6);
+  border-radius: 999px;
   transition: width 0.3s ease;
 }
 
 .progress-fill.completed {
-  background-color: #4caf50;
+  background: linear-gradient(135deg, #059669, #10b981);
 }
 
 .page-counter {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 10px;
 }
 
 .page-input-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 12px;
 }
 
 .page-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
+  font-size: 1.35rem;
   padding: 0;
-  background-color: #e9e9e9;
+  border: 1px solid rgba(16, 185, 129, 0.16);
+  background: #ffffff;
+  color: #047857;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: rgba(16, 185, 129, 0.06);
+  border-color: rgba(16, 185, 129, 0.24);
 }
 
 .page-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
-.page-input {
+.page-input-wrapper {
   flex: 1;
-  background-color: #e9e9e9;
-  border: none;
-  border-radius: 8px;
-  padding: 0.5rem;
-  color: #333;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.page-input-label {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.page-input {
+  width: 100%;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: #0f172a;
   text-align: center;
   font-size: 1.1rem;
+  font-weight: 700;
 }
 
 .page-input:focus {
-  outline: 1px solid #646cff;
+  outline: none;
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
 }
 
 .page-total {
   text-align: right;
-  font-size: 0.9rem;
-  color: #888;
+  font-size: 0.84rem;
+  color: #64748b;
 }
 
 .task-footer {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-top: 1rem;
+  align-items: flex-end;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
 }
 
 .time-info {
   display: flex;
   flex-direction: column;
-  font-size: 0.7rem;
-  color: #888;
-  line-height: 1.2;
+  gap: 4px;
+  font-size: 0.74rem;
+  color: #64748b;
+  line-height: 1.3;
 }
 
-.time-created, .time-updated {
-  white-space: nowrap;
+.time-created,
+.time-updated {
+  white-space: normal;
 }
 
 .action-buttons {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
-.reset-btn, .edit-btn, .delete-btn {
-  background-color: transparent;
-  border: 1px solid #666;
-  color: #888;
-  font-size: 0.8rem;
-  padding: 0.4rem 0.8rem;
-  border-radius: 4px;
+.action-btn {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
-.reset-btn:hover:not(:disabled) {
-  border-color: #888;
-  color: #aaa;
+.action-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(16, 185, 129, 0.24);
+  color: #065f46;
 }
 
-.edit-btn:hover:not(:disabled) {
-  border-color: #2196f3;
-  color: #2196f3;
+.action-btn-primary {
+  background: rgba(16, 185, 129, 0.08);
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.16);
 }
 
-.delete-btn:hover:not(:disabled) {
-  border-color: #f44336;
-  color: #f44336;
+.action-btn-danger {
+  background: rgba(239, 68, 68, 0.08);
+  color: #dc2626;
+  border-color: rgba(239, 68, 68, 0.14);
 }
 
-.reset-btn:disabled, .edit-btn:disabled, .delete-btn:disabled {
-  opacity: 0.5;
+.action-btn:disabled {
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .error-message {
-  color: #e53935;
+  color: #dc2626;
   font-size: 0.8rem;
-  margin-top: 0.5rem;
+  margin-top: 12px;
   text-align: center;
-  padding: 0.5rem;
-  background-color: rgba(229, 57, 53, 0.1);
-  border-radius: 4px;
+  padding: 10px 12px;
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: 12px;
 }
 
 .loading-indicator {
-  color: #646cff;
+  color: #047857;
   font-size: 0.8rem;
-  margin-top: 0.5rem;
+  margin-top: 12px;
   text-align: center;
-  font-style: italic;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .progress-task-card {
+    padding: 18px;
+  }
+
+  .summary-panel,
+  .task-footer,
+  .page-input-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .summary-side,
+  .action-buttons {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
 }
 </style>
