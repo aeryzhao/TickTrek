@@ -33,10 +33,10 @@ start_backend() {
         go mod tidy
     fi
 
-    # 启动后端服务（端口 8080）
+    # 启动后端服务（端口 8082）
     go run main.go &
     BACKEND_PID=$!
-    echo "✅ 后端服务已启动 (PID: $BACKEND_PID, 端口: 8080)"
+    echo "✅ 后端服务已启动 (PID: $BACKEND_PID, 端口: 8082)"
     cd ..
 }
 
@@ -52,10 +52,10 @@ start_frontend() {
         npm install
     fi
 
-    # 启动前端开发服务器（端口 5174）
+    # 启动前端开发服务器（端口 5182）
     npm run dev &
     FRONTEND_PID=$!
-    echo "✅ 前端开发服务器已启动 (PID: $FRONTEND_PID, 端口: 5174)"
+    echo "✅ 前端开发服务器已启动 (PID: $FRONTEND_PID, 端口: 5182)"
     cd ..
 }
 
@@ -88,8 +88,8 @@ sleep 3  # 给前端服务一点启动时间
 
 echo ""
 echo "🎉 TickTrek 开发环境启动完成！"
-echo "📱 前端地址: http://localhost:5174"
-echo "🔗 后端 API: http://localhost:8080/api"
+echo "📱 前端地址: http://localhost:5182"
+echo "🔗 后端 API: http://localhost:8082/api"
 echo ""
 echo "按 Ctrl+C 停止所有服务"
 

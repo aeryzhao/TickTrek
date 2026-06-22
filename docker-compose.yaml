@@ -4,7 +4,7 @@ services:
       context: ./web
       dockerfile: Dockerfile
     ports:
-      - "5174:80"
+      - "5182:80"
     depends_on:
       - backend
     networks:
@@ -16,7 +16,7 @@ services:
       context: ./server
       dockerfile: Dockerfile
     ports:
-      - "8080:8080"
+      - "8082:8082"
     volumes:
       - ./server/data:/app/data
     networks:

@@ -59,13 +59,13 @@ TickTrek是一个简洁高效的任务追踪应用，帮助用户管理日常任
 
 3. 脚本会自动完成以下操作
    - 检查 Node.js、npm 和 Go 是否已安装
-   - 启动后端服务（`http://localhost:8080`）
+   - 启动后端服务（`http://localhost:8082`）
    - 安装前端依赖（首次运行且 `web/node_modules` 不存在时）
-   - 启动前端开发服务器（`http://localhost:5174`）
+   - 启动前端开发服务器（`http://localhost:5182`）
 
 4. 启动完成后访问
-   - 前端页面：`http://localhost:5174`
-   - 后端 API：`http://localhost:8080/api`
+   - 前端页面：`http://localhost:5182`
+   - 后端 API：`http://localhost:8082/api`
 
 5. 停止服务
    - 在当前终端按 `Ctrl + C`
@@ -127,8 +127,8 @@ TickTrek是一个简洁高效的任务追踪应用，帮助用户管理日常任
    docker compose up -d --build
    ```
 2. 访问应用 :
-   - 前端: 打开浏览器访问 http://localhost
-   - 后端 API: http://localhost:8080/api (也可以通过 http://localhost/api 访问)
+   - 前端: 打开浏览器访问 http://localhost:5182
+   - 后端 API: http://localhost:8082/api (也可以通过 http://localhost:5182/api 访问)
 3. 停止服务 :
    ```bash
    docker compose down
